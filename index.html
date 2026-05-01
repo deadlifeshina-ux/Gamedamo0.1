@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Crypto Clicker</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #1a1a1a);
+            color: var(--tg-theme-text-color, #ffffff);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        #score {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .coin-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .coin-container:active {
+            transform: scale(0.9);
+        }
+
+        #coin {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(243, 156, 18, 0.5), inset 0 0 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            user-select: none;
+        }
+
+        .save-btn {
+            margin-top: 50px;
+            padding: 15px 30px;
+            background-color: var(--tg-theme-button-color, #3498db);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Анимация всплывающих цифр */
+        .floating-text {
+            position: absolute;
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: moveUp 0.8s ease-out forwards;
+        }
+
+        @keyframes moveUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-100px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score">0</div>
+
+    <div class="coin-container" id="coin-click">
+        <div id="coin">💎</div>
+    </div>
+
+    <button class="save-btn" id="save-btn">СОХРАНИТЬ РЕЗУЛЬТАТ</button>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        let score = 0;
+
+        const scoreDisplay = document.getElementById('score');
+        const coinBtn = document.getElementById('coin-click');
+        const saveBtn = document.getElementById('save-btn');
+
+        // Расширяем WebApp на весь экран
+        tg.expand();
+
+        // Логика клика
+        coinBtn.onclick = (e) => {
+            score++;
+            scoreDisplay.innerText = score;
+
+            // Вибрация (Haptic Feedback)
+            tg.HapticFeedback.impactOccurred('medium');
+
+            // Создаем вылетающий текст +1
+            createFloatingText(e.clientX, e.clientY);
+        };
+
+        function createFloatingText(x, y) {
+            const text = document.createElement('div');
+            text.innerText = '+1';
+            text.className = 'floating-text';
+            text.style.left = x + 'px';
+            text.style.top = y + 'px';
+            document.body.appendChild(text);
+
+            setTimeout(() => {
+                text.remove();
+            }, 800);
+        }
+
+        // Отправка данных боту
+        saveBtn.onclick = () => {
+            const data = {
+                score: score
+            };
+            tg.sendData(JSON.stringify(data));
+        };
+
+    </script>
+</body>
+</html>
